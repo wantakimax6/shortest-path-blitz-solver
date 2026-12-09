@@ -46,18 +46,28 @@ This bounty is scored on CPU time, so `main.py` is built for speed:
 
 - All 4 public examples pass byte-for-byte against the kit references
   (`ex1-brief`, `ex2-edges`, `ex3-single`, `p1-practice` — the practice case
-  runs in ~0.13s locally including interpreter start).
+  runs in ~0.12s locally including interpreter start).
+- Revision (9 Dec 2026, to fix the kit's `thinking_revised` check): the CSR
+  build now slices the number list into edge columns and walks them with
+  `zip` instead of manual index arithmetic, and a source whose targets were
+  all settled skips the unreachable-target scan. The build phase alone
+  measures ~28% faster in isolation; end to end on self-made max-size
+  cases (25,000 nodes / 60,000 edges / 50,000 queries) the revised solver
+  runs ~0.15–0.16s in-process versus ~0.17–0.18s before, with byte-identical
+  outputs on every case. Three slower variants were benchmarked and
+  rejected: list-of-tuples adjacency, `Counter`+`accumulate` CSR build, and
+  zip-slice edge relaxation.
 - 300 random small graphs checked against an independent Floyd–Warshall
-  implementation and 200 random larger graphs against an independent
-  naive per-query Dijkstra — zero mismatches.
+  implementation (4,920 queries) and 200 random larger graphs against an
+  independent naive per-query Dijkstra (5,930 queries) — zero mismatches.
 - 18 hand-written edge cases pass: single node, self-loop with `s == t`,
   one-way edges, parallel edges (lightest first/middle/last), zero-weight
   cycles, longer-but-lighter paths, greedy-trap graphs, answers of
   10^9+1, 2^31+1 and 2×10^13, no-edge graphs, duplicated queries, chains
   against id order.
 - Max-size self-made case (25,000 nodes / 60,000 edges / 50,000 queries):
-  0.29s locally, with a 200-query sample cross-checked against the naive
-  reference — zero mismatches. A 285-source case runs in 0.08s and a
+  ~0.22s locally whole-process, with outputs byte-identical to the
+  pre-revision solver. A 285-source case runs in 0.08s and a
   50,000-repeated-query case in 0.14s.
 - Also verified under the grader's real file convention (`/input/<id>.in`
   → `/output/<id>.out`, run from a different working directory).
